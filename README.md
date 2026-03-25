@@ -9,7 +9,7 @@ No dependencies. Requires Python 3.6+.
 ## Usage
 
 ```
-python3 mockpop.py -h HEADERS -r ROWS -b BODY [-w WORDLIST] [-o OUTPUT]
+python3 mockpop.py -h HEADERS -r ROWS -b BODY [-w1 FILE] [-w2 FILE] ... [-o OUTPUT]
 ```
 
 ## Arguments
@@ -19,7 +19,7 @@ python3 mockpop.py -h HEADERS -r ROWS -b BODY [-w WORDLIST] [-o OUTPUT]
 | `-h`, `--header`  | Comma-separated column names for the header row *(required)*  |
 | `-r`, `--rows`    | Number of data rows to generate *(required)*                  |
 | `-b`, `--body`    | Comma-separated column templates with wildcards *(required)*  |
-| `-w`, `--wordlist`| Path to a plain text wordlist file, one word per line         |
+| `-w1`, `-w2`, ... | Path to a wordlist file for `<w1>`, `<w2>`, ... wildcards     |
 | `-o`, `--output`  | Output file path. Prints to stdout if omitted                 |
 | `--help`          | Show help and exit                                            |
 
@@ -31,14 +31,14 @@ The number of comma-separated values in `-h` and `-b` must match.
 
 Use these placeholders in your `-b` template. Replace `N` with any positive integer.
 
-| Wildcard   | Output                                          | Example         |
-|------------|-------------------------------------------------|-----------------|
-| `<rndN>`   | N random alphanumeric characters (`a-z`, `0-9`)| `<rnd6>` → `k3m9xq` |
-| `<numN>`   | N random digit characters (`0-9`)              | `<num4>` → `0472` |
-| `<ltrN>`   | N random letter characters (`a-z`)             | `<ltr5>` → `xwtbp` |
-| `<word>`   | A random word from the wordlist (`-w` required)| `<word>` → `Alice` |
-| `<<`       | Literal `<`                                     | `<<rnd3>>` → `<rnd3>` |
-| `>>`       | Literal `>`                                     |                 |
+| Wildcard   | Output                                               | Example              |
+|------------|------------------------------------------------------|----------------------|
+| `<rndN>`   | N random alphanumeric characters (`a-z`, `0-9`)     | `<rnd6>` → `k3m9xq` |
+| `<numN>`   | N random digit characters (`0-9`)                   | `<num4>` → `0472`   |
+| `<ltrN>`   | N random letter characters (`a-z`)                  | `<ltr5>` → `xwtbp`  |
+| `<wN>`     | A random word from wordlist N (loaded via `-wN`)    | `<w1>` → `Alice`    |
+| `<<`       | Literal `<`                                         | `<<w1>>` → `<w1>`   |
+| `>>`       | Literal `>`                                         |                      |
 
 ---
 
@@ -60,12 +60,10 @@ n2pl73du,8047
 
 ---
 
-### Using a wordlist
-
-Given a `names.txt` containing one name per line:
+### Single wordlist
 
 ```bash
-python3 mockpop.py -h username,score -b "<word><num3>,<num2>" -w names.txt -r 3
+python3 mockpop.py -h username,score -b "<w1><num3>,<num2>" -w1 names.txt -r 3
 ```
 
 ```
@@ -73,6 +71,21 @@ username,score
 Alice042,87
 Bob719,14
 Ed205,63
+```
+
+---
+
+### Multiple wordlists
+
+```bash
+python3 mockpop.py -h full_name,job -b "<w1> <w2>,<w2>" -w1 names.txt -w2 titles.txt -r 3
+```
+
+```
+full_name,job
+Alice Engineer,Engineer
+Bob Designer,Designer
+Carol Manager,Manager
 ```
 
 ---
